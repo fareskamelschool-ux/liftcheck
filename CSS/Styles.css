@@ -1,0 +1,423 @@
+/* ==========================================================
+   LiftCheck - Styles.css
+   Alle styling voor Index.html en melden.html
+   ========================================================== */
+
+/* ----- Basis ----- */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --groen: #1e7a45;
+  --groen-licht: #e7f5ec;
+  --rood: #c22f2f;
+  --rood-licht: #fdeceb;
+  --blauw: #14508c;
+  --blauw-donker: #0f3d6b;
+  --tekst: #1c1f23;
+  --tekst-grijs: #5b636b;
+  --rand: #dfe3e8;
+  --achtergrond: #f5f7f9;
+}
+
+body {
+  margin: 0;
+  background-color: var(--achtergrond);
+  color: var(--tekst);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ----- Header ----- */
+.header {
+  background-color: var(--blauw);
+  color: #ffffff;
+  padding: 24px 0;
+}
+
+.logo {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.5px;
+}
+
+.tagline {
+  margin: 4px 0 0 0;
+  font-size: 15px;
+  color: #d3e3f2;
+}
+
+/* ----- Uitleg ----- */
+.uitleg {
+  margin: 24px 0;
+  color: var(--tekst-grijs);
+}
+
+.uitleg p {
+  margin: 0;
+}
+
+/* ----- Samenvatting ----- */
+.samenvatting {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  flex: 1;
+  background-color: #ffffff;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-getal {
+  display: block;
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--groen);
+}
+
+.stat-getal.stat-defect {
+  color: var(--rood);
+}
+
+.stat-label {
+  display: block;
+  font-size: 13px;
+  color: var(--tekst-grijs);
+}
+
+/* ----- Zoeken en knoppen ----- */
+.acties {
+  margin-bottom: 24px;
+}
+
+.zoek-label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.zoekbalk {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background-color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.zoekbalk:focus,
+.formulier select:focus,
+.formulier textarea:focus {
+  outline: 2px solid var(--blauw);
+  outline-offset: 1px;
+  border-color: var(--blauw);
+}
+
+.knop {
+  display: inline-block;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-family: inherit;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.knop-primair {
+  background-color: var(--blauw);
+  color: #ffffff;
+}
+
+.knop-primair:hover {
+  background-color: var(--blauw-donker);
+}
+
+.knop-breed {
+  width: 100%;
+}
+
+.knop-subtiel {
+  display: block;
+  width: 100%;
+  margin: 24px 0;
+  background-color: transparent;
+  color: var(--tekst-grijs);
+  border: 1px solid var(--rand);
+  font-weight: normal;
+}
+
+.knop-subtiel:hover {
+  background-color: #ffffff;
+  color: var(--rood);
+}
+
+/* ----- Stationslijst ----- */
+.stationslijst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.station {
+  background-color: #ffffff;
+  border: 1px solid var(--rand);
+  border-left: 5px solid var(--groen);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.station-defect {
+  border-left-color: var(--rood);
+}
+
+.station-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.station-naam {
+  margin: 0;
+  font-size: 18px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-werkt {
+  background-color: var(--groen-licht);
+  color: var(--groen);
+}
+
+.badge-defect {
+  background-color: var(--rood-licht);
+  color: var(--rood);
+}
+
+.station-lijnen {
+  margin: 4px 0 12px 0;
+  font-size: 13px;
+  color: var(--tekst-grijs);
+}
+
+/* ----- Liften binnen een station ----- */
+.liftlijst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.lift-werkt {
+  background-color: var(--groen-licht);
+}
+
+.lift-defect {
+  background-color: var(--rood-licht);
+}
+
+.lift:last-child {
+  margin-bottom: 0;
+}
+
+.stip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stip-groen {
+  background-color: var(--groen);
+}
+
+.stip-rood {
+  background-color: var(--rood);
+}
+
+.lift-naam {
+  font-weight: bold;
+}
+
+.lift-status {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.lift-werkt .lift-status {
+  color: var(--groen);
+}
+
+.lift-defect .lift-status {
+  color: var(--rood);
+}
+
+.lift-beschrijving,
+.lift-datum {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--tekst-grijs);
+}
+
+.lift-beschrijving {
+  margin-top: 2px;
+}
+
+.geen-resultaat {
+  background-color: #ffffff;
+  border: 1px dashed var(--rand);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: var(--tekst-grijs);
+}
+
+/* ----- Formulier (melden.html) ----- */
+.terug-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--blauw);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.terug-link:hover {
+  text-decoration: underline;
+}
+
+.formulier {
+  background-color: #ffffff;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 32px;
+}
+
+.veld {
+  margin-bottom: 20px;
+}
+
+.veld label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.formulier select,
+.formulier textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--tekst);
+  background-color: #ffffff;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+}
+
+.formulier textarea {
+  resize: vertical;
+}
+
+.hulptekst {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  color: var(--tekst-grijs);
+}
+
+/* ----- Bevestiging en foutmelding ----- */
+.melding {
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.melding-gelukt {
+  background-color: var(--groen-licht);
+  border: 1px solid var(--groen);
+  color: var(--groen);
+}
+
+.melding-gelukt p {
+  margin: 6px 0 12px 0;
+  color: var(--tekst);
+}
+
+.melding-fout {
+  background-color: var(--rood-licht);
+  border: 1px solid var(--rood);
+  color: var(--rood);
+  font-weight: bold;
+}
+
+/* ----- Footer ----- */
+.footer {
+  border-top: 1px solid var(--rand);
+  padding: 20px 0;
+  margin-top: 32px;
+}
+
+.footer p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tekst-grijs);
+  text-align: center;
+}
+
+/* ----- Mobiel ----- */
+@media (max-width: 480px) {
+  .logo {
+    font-size: 24px;
+  }
+
+  .samenvatting {
+    flex-direction: column;
+  }
+
+  .station-kop {
+    align-items: flex-start;
+  }
+
+  .lift-status {
+    margin-left: auto;
+  }
+}

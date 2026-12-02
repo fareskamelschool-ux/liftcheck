@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storing melden - LiftCheck</title>
+  <link rel="stylesheet" href="../CSS/Styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <h1 class="logo">LiftCheck</h1>
+      <p class="tagline">Meld een defecte lift</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <a href="Index.html" class="terug-link">&larr; Terug naar het overzicht</a>
+
+    <section class="uitleg">
+      <p>
+        Werkt een lift niet? Meld het hieronder. De status wordt direct aangepast
+        op het stationsoverzicht, zodat anderen weten waar ze rekening mee moeten houden.
+      </p>
+    </section>
+
+    <div class="melding melding-gelukt" id="bevestiging" hidden>
+      <strong>Bedankt voor je melding!</strong>
+      <p id="bevestigingTekst"></p>
+      <a href="Index.html" class="knop knop-primair">Bekijk het overzicht</a>
+    </div>
+
+    <div class="melding melding-fout" id="foutmelding" hidden></div>
+
+    <form class="formulier" id="storingsformulier" novalidate>
+
+      <div class="veld">
+        <label for="station">Station</label>
+        <select id="station" name="station">
+          <option value="">Kies een station</option>
+        </select>
+      </div>
+
+      <div class="veld">
+        <label for="lift">Welke lift?</label>
+        <select id="lift" name="lift">
+          <option value="">Kies een lift</option>
+          <option value="Lift 1">Lift 1</option>
+          <option value="Lift 2">Lift 2</option>
+        </select>
+      </div>
+
+      <div class="veld">
+        <label for="beschrijving">Beschrijving van de storing</label>
+        <textarea
+          id="beschrijving"
+          name="beschrijving"
+          rows="5"
+          placeholder="Bijvoorbeeld: de deur gaat niet open en er klinkt een piep."></textarea>
+        <p class="hulptekst">Beschrijf kort wat er aan de hand is (minimaal 10 tekens).</p>
+      </div>
+
+      <button type="submit" class="knop knop-primair knop-breed">Melding versturen</button>
+
+    </form>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>LiftCheck &mdash; schoolproject HvA. Gegevens worden lokaal in je browser opgeslagen.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ======= Dezelfde 8 stations als op het overzicht ======= */
+    var STATIONS = [
+      "Centraal Station",
+      "Nieuwmarkt",
+      "Waterlooplein",
+      "Weesperplein",
+      "Wibautstraat",
+      "Amstelstation",
+      "Spaklerweg",
+      "Van der Madeweg"
+    ];
+
+    var OPSLAG_SLEUTEL = "liftcheck_meldingen";
+
+    /* ======= Dropdown met stations vullen ======= */
+    var stationVeld = document.getElementById("station");
+    for (var i = 0; i < STATIONS.length; i++) {
+      var optie = document.createElement("option");
+      optie.value = STATIONS[i];
+      optie.textContent = STATIONS[i];
+      stationVeld.appendChild(optie);
+    }
+
+    /* ======= Opslag ======= */
+    function haalMeldingenOp() {
+      try {
+        var opgeslagen = localStorage.getItem(OPSLAG_SLEUTEL);
+        if (!opgeslagen) return [];
+        var lijst = JSON.parse(opgeslagen);
+        return Array.isArray(lijst) ? lijst : [];
+      } catch (fout) {
+        return [];
+      }
+    }
+
+    function slaMeldingenOp(meldingen) {
+      try {
+        localStorage.setItem(OPSLAG_SLEUTEL, JSON.stringify(meldingen));
+        return true;
+      } catch (fout) {
+        return false;
+      }
+    }
+
+    /* ======= Datum netjes weergeven ======= */
+    function maakDatum() {
+      var nu = new Date();
+      var dag = ("0" + nu.getDate()).slice(-2);
+      var maand = ("0" + (nu.getMonth() + 1)).slice(-2);
+      var uur = ("0" + nu.getHours()).slice(-2);
+      var minuut = ("0" + nu.getMinutes()).slice(-2);
+      return dag + "-" + maand + "-" + nu.getFullYear() + " om " + uur + ":" + minuut;
+    }
+
+    /* ======= Meldingen tonen ======= */
+    var bevestiging = document.getElementById("bevestiging");
+    var bevestigingTekst = document.getElementById("bevestigingTekst");
+    var foutmelding = document.getElementById("foutmelding");
+
+    function toonFout(tekst) {
+      bevestiging.hidden = true;
+      foutmelding.hidden = false;
+      foutmelding.textContent = tekst;
+      foutmelding.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function toonBevestiging(tekst) {
+      foutmelding.hidden = true;
+      bevestiging.hidden = false;
+      bevestigingTekst.textContent = tekst;
+      bevestiging.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    /* ======= Formulier versturen ======= */
+    document.getElementById("storingsformulier").addEventListener("submit", function (gebeurtenis) {
+      gebeurtenis.preventDefault();
+
+      var station = stationVeld.value;
+      var lift = document.getElementById("lift").value;
+      var beschrijving = document.getElementById("beschrijving").value.trim();
+
+      /* Controle van de invoer */
+      if (station === "") {
+        toonFout("Kies eerst een station.");
+        return;
+      }
+      if (lift === "") {
+        toonFout("Kies welke lift defect is.");
+        return;
+      }
+      if (beschrijving.length < 10) {
+        toonFout("Geef een korte beschrijving van minimaal 10 tekens.");
+        return;
+      }
+
+      var meldingen = haalMeldingenOp();
+
+      /* Bestaat er al een melding voor deze lift? Dan bijwerken. */
+      var bestaat = false;
+      for (var j = 0; j < meldingen.length; j++) {
+        if (meldingen[j].station === station && meldingen[j].lift === lift) {
+          meldingen[j].beschrijving = beschrijving;
+          meldingen[j].datum = maakDatum();
+          bestaat = true;
+          break;
+        }
+      }
+
+      if (!bestaat) {
+        meldingen.push({
+          station: station,
+          lift: lift,
+          beschrijving: beschrijving,
+          datum: maakDatum()
+        });
+      }
+
+      if (!slaMeldingenOp(meldingen)) {
+        toonFout("De melding kon niet worden opgeslagen. Staat opslag in je browser aan?");
+        return;
+      }
+
+      var tekst = bestaat
+        ? "De bestaande melding voor " + lift + " op station " + station + " is bijgewerkt."
+        : lift + " op station " + station + " staat nu als defect op het overzicht.";
+      toonBevestiging(tekst);
+
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>

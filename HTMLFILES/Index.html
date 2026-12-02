@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiftCheck - Liftstatus metrostations Amsterdam</title>
+  <link rel="stylesheet" href="../CSS/Styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <h1 class="logo">LiftCheck</h1>
+      <p class="tagline">Actuele liftstatus van Amsterdamse metrostations</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="uitleg">
+      <p>
+        Is een lift defect, dan is het station vaak onbereikbaar voor rolstoelgebruikers.
+        Bekijk hieronder welke liften werken en meld een storing als je er een tegenkomt.
+      </p>
+    </section>
+
+    <section class="samenvatting" id="samenvatting">
+      <div class="stat">
+        <span class="stat-getal" id="statWerkend">0</span>
+        <span class="stat-label">liften werken</span>
+      </div>
+      <div class="stat">
+        <span class="stat-getal stat-defect" id="statDefect">0</span>
+        <span class="stat-label">liften defect</span>
+      </div>
+    </section>
+
+    <div class="acties">
+      <label class="zoek-label" for="zoekveld">Zoek een station</label>
+      <input
+        type="search"
+        id="zoekveld"
+        class="zoekbalk"
+        placeholder="Bijvoorbeeld: Waterlooplein"
+        autocomplete="off">
+      <a href="melden.html" class="knop knop-primair">Storing melden</a>
+    </div>
+
+    <ul class="stationslijst" id="stationslijst"></ul>
+
+    <p class="geen-resultaat" id="geenResultaat" hidden>
+      Geen station gevonden. Probeer een andere zoekterm.
+    </p>
+
+    <button type="button" class="knop knop-subtiel" id="resetKnop">
+      Alle meldingen wissen
+    </button>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>LiftCheck &mdash; schoolproject HvA. Gegevens worden lokaal in je browser opgeslagen.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ======= Gegevens: de 8 metrostations ======= */
+    var STATIONS = [
+      { naam: "Centraal Station",  lijnen: "Lijn 51, 53, 54" },
+      { naam: "Nieuwmarkt",        lijnen: "Lijn 51, 53, 54" },
+      { naam: "Waterlooplein",     lijnen: "Lijn 51, 53, 54" },
+      { naam: "Weesperplein",      lijnen: "Lijn 51, 53, 54" },
+      { naam: "Wibautstraat",      lijnen: "Lijn 51, 53, 54" },
+      { naam: "Amstelstation",     lijnen: "Lijn 51, 53, 54" },
+      { naam: "Spaklerweg",        lijnen: "Lijn 50, 51, 53, 54" },
+      { naam: "Van der Madeweg",   lijnen: "Lijn 50, 53, 54" }
+    ];
+
+    var OPSLAG_SLEUTEL = "liftcheck_meldingen";
+
+    /* ======= Meldingen ophalen uit localStorage ======= */
+    function haalMeldingenOp() {
+      try {
+        var opgeslagen = localStorage.getItem(OPSLAG_SLEUTEL);
+        if (!opgeslagen) return [];
+        var lijst = JSON.parse(opgeslagen);
+        return Array.isArray(lijst) ? lijst : [];
+      } catch (fout) {
+        return [];
+      }
+    }
+
+    /* Zoekt de melding die bij een bepaalde lift hoort (of null) */
+    function zoekMelding(meldingen, station, lift) {
+      for (var i = 0; i < meldingen.length; i++) {
+        if (meldingen[i].station === station && meldingen[i].lift === lift) {
+          return meldingen[i];
+        }
+      }
+      return null;
+    }
+
+    /* ======= Lijst opbouwen ======= */
+    function toonStations(zoekterm) {
+      var meldingen = haalMeldingenOp();
+      var lijst = document.getElementById("stationslijst");
+      var geenResultaat = document.getElementById("geenResultaat");
+      var aantalZichtbaar = 0;
+      var totaalWerkend = 0;
+      var totaalDefect = 0;
+
+      lijst.innerHTML = "";
+
+      for (var i = 0; i < STATIONS.length; i++) {
+        var station = STATIONS[i];
+
+        /* Status van beide liften bepalen */
+        var liften = [];
+        for (var n = 1; n <= 2; n++) {
+          var liftNaam = "Lift " + n;
+          var melding = zoekMelding(meldingen, station.naam, liftNaam);
+          liften.push({ naam: liftNaam, melding: melding });
+          if (melding) { totaalDefect++; } else { totaalWerkend++; }
+        }
+
+        /* Filteren op zoekterm */
+        if (zoekterm && station.naam.toLowerCase().indexOf(zoekterm) === -1) {
+          continue;
+        }
+        aantalZichtbaar++;
+
+        var stationDefect = (liften[0].melding !== null || liften[1].melding !== null);
+
+        var item = document.createElement("li");
+        item.className = "station" + (stationDefect ? " station-defect" : "");
+
+        var kop = document.createElement("div");
+        kop.className = "station-kop";
+
+        var titel = document.createElement("h2");
+        titel.className = "station-naam";
+        titel.textContent = station.naam;
+
+        var badge = document.createElement("span");
+        badge.className = "badge " + (stationDefect ? "badge-defect" : "badge-werkt");
+        badge.textContent = stationDefect ? "Beperkt toegankelijk" : "Toegankelijk";
+
+        kop.appendChild(titel);
+        kop.appendChild(badge);
+
+        var lijnen = document.createElement("p");
+        lijnen.className = "station-lijnen";
+        lijnen.textContent = station.lijnen;
+
+        var liftLijst = document.createElement("ul");
+        liftLijst.className = "liftlijst";
+
+        for (var j = 0; j < liften.length; j++) {
+          var lift = liften[j];
+          var defect = lift.melding !== null;
+
+          var liftItem = document.createElement("li");
+          liftItem.className = "lift " + (defect ? "lift-defect" : "lift-werkt");
+
+          var stip = document.createElement("span");
+          stip.className = "stip " + (defect ? "stip-rood" : "stip-groen");
+
+          var liftNaamEl = document.createElement("span");
+          liftNaamEl.className = "lift-naam";
+          liftNaamEl.textContent = lift.naam;
+
+          var statusEl = document.createElement("span");
+          statusEl.className = "lift-status";
+          statusEl.textContent = defect ? "Defect" : "Toegankelijk";
+
+          liftItem.appendChild(stip);
+          liftItem.appendChild(liftNaamEl);
+          liftItem.appendChild(statusEl);
+
+          /* Beschrijving van de melding tonen */
+          if (defect && lift.melding.beschrijving) {
+            var beschrijving = document.createElement("p");
+            beschrijving.className = "lift-beschrijving";
+            beschrijving.textContent = lift.melding.beschrijving;
+            liftItem.appendChild(beschrijving);
+          }
+          if (defect && lift.melding.datum) {
+            var datum = document.createElement("p");
+            datum.className = "lift-datum";
+            datum.textContent = "Gemeld op " + lift.melding.datum;
+            liftItem.appendChild(datum);
+          }
+
+          /* Herstelknop: alleen zichtbaar bij een defecte lift */
+          if (defect) {
+            liftItem.appendChild(maakHerstelKnop(station.naam, lift.naam));
+          }
+
+          liftLijst.appendChild(liftItem);
+        }
+
+        item.appendChild(kop);
+        item.appendChild(lijnen);
+        item.appendChild(liftLijst);
+        lijst.appendChild(item);
+      }
+
+      geenResultaat.hidden = (aantalZichtbaar > 0);
+      document.getElementById("statWerkend").textContent = totaalWerkend;
+      document.getElementById("statDefect").textContent = totaalDefect;
+    }
+
+    /* ======= Lift hersteld: knop maken ======= */
+    function maakHerstelKnop(stationNaam, liftNaam) {
+      var knop = document.createElement("button");
+      knop.type = "button";
+      knop.className = "knop knop-subtiel lift-herstel-knop";
+      knop.textContent = "Lift hersteld";
+      knop.addEventListener("click", function () {
+        herstelLift(stationNaam, liftNaam);
+      });
+      return knop;
+    }
+
+    /* ======= Lift hersteld: status terugzetten naar Toegankelijk ======= */
+    function herstelLift(stationNaam, liftNaam) {
+      var meldingen = haalMeldingenOp();
+      var nieuweMeldingen = [];
+      for (var i = 0; i < meldingen.length; i++) {
+        if (!(meldingen[i].station === stationNaam && meldingen[i].lift === liftNaam)) {
+          nieuweMeldingen.push(meldingen[i]);
+        }
+      }
+      try {
+        localStorage.setItem(OPSLAG_SLEUTEL, JSON.stringify(nieuweMeldingen));
+      } catch (fout) {
+        /* niets doen als opslag niet beschikbaar is */
+      }
+      toonStations(document.getElementById("zoekveld").value.trim().toLowerCase());
+    }
+
+    /* ======= Zoekbalk ======= */
+    document.getElementById("zoekveld").addEventListener("input", function () {
+      toonStations(this.value.trim().toLowerCase());
+    });
+
+    /* ======= Meldingen wissen ======= */
+    document.getElementById("resetKnop").addEventListener("click", function () {
+      if (confirm("Weet je zeker dat je alle meldingen wilt wissen?")) {
+        try {
+          localStorage.removeItem(OPSLAG_SLEUTEL);
+        } catch (fout) {
+          /* niets doen als opslag niet beschikbaar is */
+        }
+        document.getElementById("zoekveld").value = "";
+        toonStations("");
+      }
+    });
+
+    /* ======= Pagina opstarten ======= */
+    toonStations("");
+  </script>
+
+</body>
+</html>
